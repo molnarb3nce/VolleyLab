@@ -74,7 +74,7 @@ Teljesen tiszta adatbázis + seed egyben: `npm run db:reset` (**minden** adatot 
 - **Tactics:** 5-1 / 6-2 / 4-2 taktikák, labdaútvonallal, párhuzamos (decoy) mozgással, blokk utáni kontrával. Más csapathoz rendelés: *Validate* (AF8).
 - **Változtatási igény:** `rival@…` fiókkal belépve a coach meccsei olvashatók, de nem szerkeszthetők.
 
-**Railway (deployolt) adatbázisra:** a Railway Postgres *public* URL-jével, a saját gépről:
+**Railway (deployolt) adatbázisra:** a saját gépről, a Railway Postgres szolgáltatás *Variables* fülén található **`DATABASE_PUBLIC_URL`** értékével (a belső `postgres.railway.internal` címet a saját gép nem éri el). A migrációkat a backend induláskor már lefuttatta.
 
 ```bash
 cd backend
@@ -158,6 +158,19 @@ Eszköz: **Cursor** (agent/chat). Fázisok: követelmény, implementáció, tesz
 **Eszköz / kontextus:** Claude Code; átadva a házi feladat követelményei, a spec PDF és a repó (`AGENTS.md`, `schema.prisma`, szabályfájlok).  
 **MI javaslat:** labdamenet-szimuláción alapuló, újrafuttatható seed; a felállásokat és taktikákat a seed a *valódi* szabályfüggvényekkel (`validateLineup`, `validateSteps`, `validatePlay`) ellenőrzi, így nem kerülhet be olyan adat, amit az API elutasítana.  
 **Ellenőrzés:** seed kétszeri futtatása (idempotens), API- és UI-ellenőrzés a betöltött adatokon; a teljes tesztkör futtatása közben kiderült, hogy 2 e2e teszt még a változtatási igény előtti szabályt (más user nem olvashat) várta — ezeket az új követelményhez igazítottuk, utána 116/116.
+
+### Két munkamódszer összehasonlítása és a módszer korlátai
+
+| Szempont | Cursor (IDE-be épített agent/chat) | Claude Code (terminál / felhő agent) |
+|---|---|---|
+| Mire használtam | Napi fejlesztés: követelményelemzés, modulonkénti implementáció, unit/e2e tesztek írása | Végleges verzió: követelmények ellenőrzése a PDF-ek alapján, demo seed, teljes tesztkör futtatása |
+| Kontextus | A megnyitott fájlok + `.cursor/rules/volleylab.mdc`; kisebb, fókuszált változtatások | Az egész repó + `AGENTS.md` / `CLAUDE.md`; saját maga futtat parancsokat (Postgres, seed, tesztek, böngészős ellenőrzés) |
+| Erőssége | Gyors iteráció a szerkesztőben, a diffet sorról sorra látom és azonnal javítom | Több lépéses feladatot végig visz és maga ellenőrzi (pl. a seed után API-hívásokkal és képernyőképpel nézte meg az adatokat) |
+| Gyengesége | Csak arról tud, amit megmutatok neki; a más fájlokra gyakorolt hatást nekem kell észrevennem | Nagyobb, egyben érkező változtatás, amit utólag kell átnéznem; kevésbé látom a köztes lépéseket |
+
+**Tapasztalat:** a jól körülhatárolt kódolási lépéseknél (egy szabály + a tesztje) a Cursor volt hatékonyabb, a repót átfogó ellenőrzésnél (követelmények ↔ kód ↔ tesztek) a Claude Code. Utóbbi találta meg, hogy 2 e2e teszt még a változtatási igény előtti szabályt várta.
+
+**A módszer korlátai:** az MI mindkét esetben magabiztosan javasolhat hibás megoldást, ezért minden döntést teszttel vagy futtatással ellenőriztem (lásd a fenti esetek *Ellenőrzés* sorait). A zöld tesztek csak azt igazolják, amit a tesztek lefednek; a vizuális részeket (animáció, UI) kézzel néztem át. A seed adatok szimuláltak, nem valós mérkőzések.
 
 ---
 
