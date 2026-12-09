@@ -4,7 +4,7 @@ Röplabda mérkőzés-statisztika és taktikai szimulátor — BME *Szoftverfejl
 
 Stack: **NestJS + Prisma + PostgreSQL**, **React + Vite + MUI**.
 
-A Moodle-be beadott rövid spec: **VolleyLab** (8 elfogadási feltétel).  
+Specifikáció (frissítve a változtatási igénnyel): [`docs/specification.md`](docs/specification.md) (8 elfogadási feltétel).  
 Fejlesztői részletes spec (nem kötelező beadás): [`project-context.md`](project-context.md).  
 Adatbázis / séma / migráció: [`docs/database.md`](docs/database.md).  
 MI / agent: [`AGENTS.md`](AGENTS.md), [`.cursor/rules/volleylab.mdc`](.cursor/rules/volleylab.mdc).
@@ -41,9 +41,46 @@ npm run dev
 
 UI: `http://localhost:5173` — `VITE_API_URL` = backend URL.
 
-**Demo (seed):** `coach@volleylab.local` / `rival@volleylab.local`, jelszó `password123`.
+**Demo adatok:** lásd lent, [Demo adatok (seed)](#demo-adatok-seed).
 
 **Deploy:** Railway — `backend/railway.toml`, `frontend/railway.toml` (compose csak helyi DB).
+
+---
+
+## Demo adatok (seed)
+
+Egy paranccsal betölthető, újrafuttatható demo szezon (a `backend` mappában, futó Postgres mellett):
+
+```bash
+npm run db:seed          # = npx prisma db seed
+```
+
+Teljesen tiszta adatbázis + seed egyben: `npm run db:reset` (**minden** adatot töröl, csak helyi DB-n).
+
+| Fiók (jelszó: `password123`) | Tartalom |
+|------|----------|
+| `coach@volleylab.local` | 6 csapat, 27 lezárt + 2 élő + 6 tervezett meccs, 14 taktika — **ezzel érdemes bemutatni** |
+| `rival@volleylab.local` | 4 csapat (Bécs, Pozsony, Zágráb, Ljubljana), 8 lezárt + 1 élő + 2 tervezett meccs, 3 taktika |
+| `assistant@volleylab.local` | 2 csapat, 3 lezárt + 1 tervezett meccs, 2 taktika |
+
+Összesen 12 csapat (5-1, 6-2, 4-2), 156 játékos, 50 mérkőzés, ~35 000 esemény, 19 taktika. A labdamenetek szimuláltak (nyitás → fogadás → feladás → támadás → blokk / mezőny), a szettállás ezekből adódik, így a statisztika valósághű (pl. ~42% támadás-hatékonyság). Részletek: [`docs/database.md`](docs/database.md#seed).
+
+**Mit érdemes megmutatni a seed adatokkal**
+
+- **Home:** összesített statisztikák, top támadók, utolsó meccsek.
+- **Matches:** a *Budapest Eagles vs Vienna Blockers* meccs élő (4. szett), ide lehet új eseményt rögzíteni (AF3); a lezárt meccseknél szettenkénti statisztika.
+- **Tervezett meccsek kész felállással** (pl. *Budapest Eagles vs Danube Spikers*): rögtön indíthatók (PLANNED → IN_PROGRESS); a felállás elrontásával az AF4 hibaüzenete is megmutatható.
+- **Teams → Budapest Eagles:** 13 fős keret; *Noémi Kovács* inaktív (soft delete), de a profiljában megmaradtak a korábbi statisztikái.
+- **Tactics:** 5-1 / 6-2 / 4-2 taktikák, labdaútvonallal, párhuzamos (decoy) mozgással, blokk utáni kontrával. Más csapathoz rendelés: *Validate* (AF8).
+- **Változtatási igény:** `rival@…` fiókkal belépve a coach meccsei olvashatók, de nem szerkeszthetők.
+
+**Railway (deployolt) adatbázisra:** a Railway Postgres *public* URL-jével, a saját gépről:
+
+```bash
+cd backend
+DATABASE_URL="postgresql://...railway..." npm run db:seed
+# PowerShell: $env:DATABASE_URL="postgresql://..."; npm run db:seed
+```
 
 ---
 
@@ -54,6 +91,8 @@ cd backend
 npm test              # unit — Postgres nélkül
 npm run test:e2e      # integráció — Postgres :5432, séma: test (lásd backend/.env.test)
 ```
+
+Legutóbbi futások (végleges verzió): unit **102/102**, e2e **116/116** — [`docs/evidence/unit-tests.txt`](docs/evidence/unit-tests.txt), [`docs/evidence/e2e-tests.txt`](docs/evidence/e2e-tests.txt).
 
 ---
 
@@ -82,7 +121,7 @@ npm run test:e2e      # integráció — Postgres :5432, séma: test (lásd back
 
 **Kód:** `matches.service.ts` (`getMatch` vs `getOwnedMatch`), `GET /matches?mine=true`, `MatchesPage` / `MatchPage` read-only nem-tulajnak.
 
-**Regresszió:** `npm run test:e2e -- --testPathPattern=matches.e2e` — teszt: *lists all matches but only the owner may edit*.
+**Regresszió:** `npm run test:e2e -- --testPathPattern=matches.e2e` — teszt: *lists all matches but only the owner may edit*. Az esemény- és statisztika-olvasás e2e tesztjeit is az új szabályhoz igazítottuk (`sets-events.e2e-spec.ts`, `statistics.e2e-spec.ts`: más user olvashat 200, írni nem tud 404). A tárolt adatok megmaradnak: a változás csak jogosultsági logika, séma-migrációt nem igényelt.
 
 *Ha a Moodle-ben más a pontos szöveg, a védésen azt mondd — a kód a fenti viselkedést valósítja.*
 
@@ -112,6 +151,13 @@ Eszköz: **Cursor** (agent/chat). Fázisok: követelmény, implementáció, tesz
 **Probléma:** max 3 érintés, libero, blokk után új labda.  
 **Döntés:** `validatePlay` a validate endpointon; mentés = court/step; play szabály + UI kapu.  
 **Ellenőrzés:** `tactic-rules.spec.ts`, `TacticEditorPage.tsx`.
+
+### Kiegészítés — végleges verzió előkészítése (Claude Code)
+
+**Probléma:** a bemutatóhoz sok, konzisztens demo adat kell; a beadás előtt a követelmények ellenőrzése.  
+**Eszköz / kontextus:** Claude Code; átadva a házi feladat követelményei, a spec PDF és a repó (`AGENTS.md`, `schema.prisma`, szabályfájlok).  
+**MI javaslat:** labdamenet-szimuláción alapuló, újrafuttatható seed; a felállásokat és taktikákat a seed a *valódi* szabályfüggvényekkel (`validateLineup`, `validateSteps`, `validatePlay`) ellenőrzi, így nem kerülhet be olyan adat, amit az API elutasítana.  
+**Ellenőrzés:** seed kétszeri futtatása (idempotens), API- és UI-ellenőrzés a betöltött adatokon; a teljes tesztkör futtatása közben kiderült, hogy 2 e2e teszt még a változtatási igény előtti szabályt (más user nem olvashat) várta — ezeket az új követelményhez igazítottuk, utána 116/116.
 
 ---
 

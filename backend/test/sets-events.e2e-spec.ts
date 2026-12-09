@@ -166,9 +166,9 @@ describe('Sets and events (e2e)', () => {
       await addEvent({ setId, playerId: home.players[0] }).expect(400);
     });
 
-    it('does not let other users record or read events', async () => {
+    it('lets other users read events but not record them (change request: anyone reads, owner writes)', async () => {
       await addEvent(event(), bob).expect(404);
-      await ctx.http().get(`/matches/${matchId}/events`).set(bearer(bob)).expect(404);
+      await ctx.http().get(`/matches/${matchId}/events`).set(bearer(bob)).expect(200);
     });
 
     it('removes a mistaken event (undo)', async () => {

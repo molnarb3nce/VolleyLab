@@ -94,8 +94,8 @@ describe('Statistics (e2e)', () => {
     expect(homeTeam.stats.attack.kills).toBe(1);
   });
 
-  it('is private to the match owner and validates the set filter', async () => {
-    await getStats(`/matches/${matchId}/statistics`, bob).expect(404);
+  it('is readable by other users (change request) and validates the set filter', async () => {
+    await getStats(`/matches/${matchId}/statistics`, bob).expect(200);
     await getStats(`/matches/${matchId}/statistics?setId=999999`).expect(404);
     await getStats(`/matches/${matchId}/statistics?setId=abc`).expect(400);
   });

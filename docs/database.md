@@ -85,7 +85,14 @@ Jelenlegi migrációk (`prisma/migrations/`):
 npx prisma db seed
 ```
 
-[`backend/prisma/seed.ts`](../backend/prisma/seed.ts): két user, három csapat, három mérkőzés (planned / live / finished), több példa taktika (5-1, 6-2, 4-2).
+(vagy `npm run db:seed` a `backend` mappában.) Részletek és demo fiókok: [README – Demo adatok](../README.md#demo-adatok-seed).
+
+[`backend/prisma/seed.ts`](../backend/prisma/seed.ts) egy teljes demo szezont tölt be: 3 user, 12 csapat (5-1 / 6-2 / 4-2), 156 játékos (köztük egy soft-deleted, eseményekkel), 50 mérkőzés (38 lezárt, 3 élő, 9 tervezett), ~35 000 labdamenet-esemény és 19 taktika.
+
+- **Újrafuttatható:** előbb törli a demo fiókokat (és minden meccset, amely a csapataikat használja), majd újra létrehozza őket. Más userek adatához nem nyúl.
+- **Konzisztens:** a felállásokat a valódi `validateLineup`, a taktikákat a `validateSteps` / `validatePlay` szabályok ellenőrzik; hibás seed adatnál a seed leáll.
+- **Szimulált labdamenetek:** nyitás → fogadás → feladás → támadás → blokk / mezőny, csapaterősség alapján. A szettállás a labdamenetekből jön (25 / 15 pont, 2 pont különbség), így a statisztika és az eredmény összhangban van.
+- **Dátumok a futtatáshoz képest:** a szezon az elmúlt ~3 hónapot fedi, az élő meccsek ma kezdődtek, a tervezettek a következő hetekben vannak.
 
 ## Tesztek és sémák
 

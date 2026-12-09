@@ -1,0 +1,153 @@
+# npm test -- --verbose   (2026-12-08)
+PASS src/tactics/tactic-rules.spec.ts
+  validateSteps
+    ✓ accepts a valid play 
+    ✓ rejects an own slot that is not in the own formation 
+    ✓ checks opponent steps against the opponent formation 
+    ✓ requires a slot for player steps
+    ✓ reports problems with the number of the offending step
+    the ball
+      ✓ has no slot and can only move
+    target slot
+      ✓ is only allowed for SET steps 
+      ✓ must exist in the formation and differ from the acting slot
+  validateBasePositions
+    ✓ accepts an empty object and omitted values 
+    ✓ accepts known token keys on the court
+    ✓ rejects unknown keys and out-of-court coordinates
+  validatePlay
+    ✓ accepts reception - set - attack followed by a block
+    ✓ ignores MOVE steps and the ball 
+    ✓ rejects a fourth touch by the same team
+    ✓ resets the touch count when the other team touches the ball
+    ✓ does not count a block as a touch
+    ✓ rejects the same player touching twice in a row
+    ✓ rejects a team touching the ball again after its attack
+    ✓ allows RECEIVE only as the first touch of a team
+    ✓ forbids the libero to attack or block
+    block
+      ✓ must directly follow an attack of the other team
+      ✓ cannot be made by the attacking team itself
+
+PASS src/players/players.service.spec.ts
+  PlayersService
+    create
+      ✓ creates a player in a team owned by the user 
+      ✓ propagates Forbidden when the team belongs to someone else 
+      ✓ turns a duplicate jersey number into a conflict
+    update
+      ✓ throws NotFound for an unknown player
+      ✓ does not let a non-owner change a player
+      ✓ turns a duplicate jersey number into a conflict 
+    remove
+      ✓ does not let a non-owner remove a player 
+      ✓ hard-deletes a player without events or lineup entries 
+      ✓ only deactivates a player that has events (statistics must stay reproducible)
+      ✓ only deactivates a player that is part of a lineup 
+
+PASS src/teams/teams.service.spec.ts
+  TeamsService
+    ✓ creates a team owned by the current user 
+    findAll
+      ✓ returns all teams by default (teams are shared)
+      ✓ returns only own teams when mine is requested 
+    findOne
+      ✓ lets any user read a team 
+      ✓ throws NotFound for an unknown team 
+    getOwnedTeam
+      ✓ returns the team for its owner
+      ✓ throws Forbidden for another user
+      ✓ throws NotFound for an unknown team
+    update
+      ✓ does not let a non-owner rename the team 
+      ✓ renames the team for the owner
+    remove
+      ✓ does not let a non-owner delete the team 
+      ✓ rejects deleting a team that is used in a match
+      ✓ deletes an unused team of the owner 
+
+PASS src/formations/formations.spec.ts
+  formation templates
+    ✓ FIVE_ONE requires six distinct slots 
+    ✓ SIX_TWO requires six distinct slots
+    ✓ FOUR_TWO requires six distinct slots 
+    ✓ 5-1 has one setter and an opposite
+    ✓ SIX_TWO has two setters and no opposite 
+    ✓ FOUR_TWO has two setters and no opposite
+  isSlotInFormation
+    ✓ always allows the libero 
+    ✓ rejects slots that do not belong to the formation
+
+PASS src/matches/event-rules.spec.ts
+  event rules
+    ✓ defines results for every action and uses every result at least once 
+    ✓ accepts SERVE + ACE 
+    ✓ accepts RECEPTION + PERFECT
+    ✓ accepts ATTACK + KILL
+    ✓ accepts ATTACK + BLOCKED
+    ✓ accepts BLOCK + POINT 
+    ✓ accepts DIG + POOR
+    ✓ rejects RECEPTION + KILL
+    ✓ rejects SERVE + GOOD
+    ✓ rejects SET + ACE
+    ✓ rejects BLOCK + BLOCKED
+    ✓ rejects DIG + PERFECT
+
+PASS src/statistics/statistics.spec.ts
+  computeStats
+    ✓ returns zeros without events 
+    ✓ counts a reception error as an attempt and an error
+    ✓ counts aces and serve errors
+    ✓ counts block points, touches and errors
+    ✓ counts reception quality, sets and digs 
+    ✓ aggregates many events (for example from several sets)
+    attack
+      ✓ counts an attack kill as an attempt and a kill
+      ✓ counts an attack error as an attempt and an error, not as a kill 
+      ✓ counts a blocked attack as an attempt and blocked, not as a kill
+      ✓ counts a ball kept in play only as an attempt
+      ✓ does not count other actions as attack kills 
+
+PASS src/formations/lineup.spec.ts
+  validateLineup
+    ✓ accepts a complete 5-1 lineup, with or without libero 
+    ✓ accepts a complete 6-2 lineup 
+    ✓ reports every missing required slot
+    ✓ rejects a slot that does not exist in the formation
+    ✓ rejects a player in two slots
+    ✓ rejects a slot assigned twice
+    ✓ rejects a player who is not on the team (or inactive) 
+    ✓ rejects a player whose role does not match the slot
+
+PASS src/auth/auth.service.spec.ts
+  AuthService
+    register
+      ✓ stores a bcrypt hash, never the plain password, and returns a token 
+      ✓ turns a duplicate email into a conflict 
+    login
+      ✓ returns a token for the correct password 
+      ✓ rejects a wrong password 
+      ✓ rejects an unknown email with the same error as a wrong password
+
+PASS src/players/dto/player.dto.spec.ts
+  CreatePlayerDto
+    ✓ accepts a valid player 
+    ✓ accepts jersey number 0 (range boundaries)
+    ✓ accepts jersey number 99 (range boundaries) 
+    ✓ rejects jersey number -1 
+    ✓ rejects jersey number 100
+    ✓ rejects jersey number 7.5
+    ✓ rejects jersey number "7"
+    ✓ rejects an unknown role 
+    ✓ rejects a blank name
+  CreateTeamDto
+    ✓ accepts a normal name and trims it 
+    ✓ rejects an empty name ("")
+    ✓ rejects an empty name ("   ")
+    ✓ rejects a missing name
+
+Test Suites: 9 passed, 9 total
+Tests:       102 passed, 102 total
+Snapshots:   0 total
+Time:        4.094 s
+Ran all test suites.

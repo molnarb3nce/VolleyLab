@@ -1,0 +1,171 @@
+# npm run test:e2e -- --verbose   (2026-12-08)
+
+> volleylab-backend@0.0.1 test:e2e
+> jest --config test/jest-e2e.json --runInBand --verbose
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "volleylab", schema "test" at "localhost:5432"
+
+4 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+PASS test/sets-events.e2e-spec.ts (10.059 s)
+  Sets and events (e2e)
+    sets
+      ✓ numbers sets automatically and requires the previous set to be finished 
+      ✓ allows at most five sets 
+      ✓ stores manually entered scores 
+      ✓ rejects invalid input {"homeScore":-1} 
+      ✓ rejects invalid input {"awayScore":100} 
+      ✓ rejects invalid input {"homeScore":1.5} 
+      ✓ rejects invalid input {"status":"DONE"} 
+      ✓ 404 for a set of another match, and for other users 
+      ✓ does not change sets of a finished match 
+    events
+      ✓ records an event for a player of either team 
+      ✓ rejects RECEPTION + KILL 
+      ✓ rejects SERVE + GOOD 
+      ✓ rejects BLOCK + BLOCKED 
+      ✓ rejects a player who is in neither team 
+      ✓ rejects an inactive player 
+      ✓ rejects a set of another match 
+      ✓ rejects events for a finished set 
+      ✓ rejects events before the match has started 
+      ✓ rejects malformed input 
+      ✓ lets other users read events but not record them (change request: anyone reads, owner writes) 
+      ✓ removes a mistaken event (undo) 
+      ✓ does not let other users delete events, nor anyone in a finished match 
+
+PASS test/tactics.e2e-spec.ts (7.613 s)
+  Tactics (e2e)
+    creating and reading
+      ✓ saves a tactic with numbered steps; opponent formation defaults to the own one 
+      ✓ stores base positions and the tempo delay of a step 
+      ✓ rejects unknown or out-of-court base positions 
+      ✓ can be saved as a draft without steps 
+      ✓ lists and shows only own tactics 
+      ✓ rejects an empty name 
+      ✓ rejects an unknown formation 
+      ✓ rejects a missing formation 
+      ✓ rejects unknown properties 
+    step rules
+      ✓ rejects x outside the court 
+      ✓ rejects negative x 
+      ✓ rejects y outside the court 
+      ✓ rejects negative duration 
+      ✓ rejects an unknown action 
+      ✓ accepts positions exactly on the court edge 
+      ✓ rejects a slot that is not in the formation and names the step 
+      ✓ checks opponent steps against the opponent formation 
+      ✓ rejects a player step without a slot and a ball step that is not a move 
+      ✓ rejects a target slot on a non-SET step 
+    replacing steps and changing formations
+      ✓ replaces all steps and renumbers them 
+      ✓ keeps the old steps when the new list is invalid 
+      ✓ renames a tactic 
+      ✓ refuses a formation change that would invalidate existing steps 
+      ✓ deletes a tactic together with its steps 
+    POST /tactics/:id/validate (team compatibility)
+      ✓ accepts a compatible team, also a team of another user 
+      ✓ explains which slots are missing 
+      ✓ rejects a sequence that breaks the volleyball rules, even with a compatible team 
+      ✓ explains role mismatches and players of another team 
+      ✓ reports unknown slots and a tactic without steps 
+      ✓ 404 for an unknown team or someone elses tactic, 400 for a malformed body 
+
+PASS test/teams-players.e2e-spec.ts
+  Teams and players (e2e)
+    teams
+      ✓ creates a team owned by the caller 
+      ✓ rejects an empty team name 
+      ✓ lets another user read and list the team (teams are shared) 
+      ✓ lists only own teams with ?mine=true 
+      ✓ returns 404 for an unknown team 
+      ✓ lets only the owner rename the team 
+      ✓ lets only the owner delete the team 
+      ✓ does not delete a team that is used in a match 
+    players
+      ✓ adds a player and shows them in the team details 
+      ✓ rejects a duplicate jersey number in the same team 
+      ✓ allows the same jersey number in different teams 
+      ✓ rejects a jersey number above 99 
+      ✓ rejects a negative jersey number 
+      ✓ rejects an unknown role 
+      ✓ rejects a blank name 
+      ✓ does not let another user add players to someone else's team 
+      ✓ returns 404 when adding a player to an unknown team 
+      ✓ updates a player, but only for the team owner 
+      ✓ rejects changing a jersey number to one already taken 
+      ✓ hard-deletes a player without events 
+      ✓ only deactivates a player that has match events, and hides them from the team 
+      ✓ rejects ids that are not valid database ids 
+      ✓ does not let another user delete a team's player 
+
+PASS test/matches.e2e-spec.ts (5.464 s)
+  Formations and matches (e2e)
+    ✓ GET /formations returns the templates from code 
+    creating a match
+      ✓ creates a match between two teams, also with a team of another user 
+      ✓ rejects a team playing against itself 
+      ✓ rejects an unknown team 
+      ✓ rejects an invalid formation 
+    privacy
+      ✓ lists all matches but only the owner may edit 
+    lineups
+      ✓ stores a valid lineup 
+      ✓ accepts a lineup without libero 
+      ✓ rejects a missing required slot and explains it 
+      ✓ rejects a player of the other team 
+      ✓ rejects a player with the wrong role and a duplicate player 
+      ✓ rejects an inactive player 
+      ✓ replaces the old lineup when the formation changes 
+      ✓ does not let another user change the lineup 
+      ✓ rejects an unknown side 
+      ✓ a team that is part of a match can no longer be deleted 
+      match status
+        ✓ cannot start without complete lineups 
+        ✓ goes PLANNED -> IN_PROGRESS -> FINISHED and never back 
+
+PASS test/statistics.e2e-spec.ts
+  Statistics (e2e)
+    ✓ derives player and team statistics from the events of all sets 
+    ✓ lists players without events with zero statistics 
+    ✓ can be limited to one set 
+    ✓ reflects an undone event immediately 
+    ✓ is readable by other users (change request) and validates the set filter 
+    ✓ overview aggregates events across all own matches 
+    player statistics
+      ✓ aggregates the events of all own matches 
+      ✓ does not include events from other users' matches 
+      ✓ 404 for an unknown player 
+
+PASS test/auth.e2e-spec.ts
+  Auth (e2e)
+    ✓ GET /health is public 
+    POST /auth/register
+      ✓ registers a user and returns a token 
+      ✓ rejects a duplicate email (case-insensitive) 
+      ✓ rejects an invalid email 
+      ✓ rejects a short password 
+      ✓ rejects a missing password 
+      ✓ rejects unknown properties 
+    POST /auth/login
+      ✓ returns a token for valid credentials 
+      ✓ rejects a wrong password 
+      ✓ rejects an unknown email 
+    GET /auth/me
+      ✓ returns the current user for a valid token 
+      ✓ rejects a request without a token 
+      ✓ rejects an invalid token 
+      ✓ protects other routes too 
+
+Test Suites: 6 passed, 6 total
+Tests:       116 passed, 116 total
+Snapshots:   0 total
+Time:        33.196 s, estimated 37 s
+Ran all test suites.
