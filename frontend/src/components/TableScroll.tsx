@@ -11,7 +11,7 @@ export function TableScroll({ children, sx, ...paperProps }: PaperProps) {
         ...sx,
       }}
     >
-      <Box component="div" sx={{ minWidth: 0, width: 'max-content', maxWidth: '100%' }}>
+      <Box component="div" sx={{ width: '100%' }}>
         {children}
       </Box>
     </Paper>
